@@ -396,11 +396,17 @@
                 document.getElementById('score').textContent = score;
                 spawnFood();
                 
-                // 加速
+                // 加速 - 每得50分加速一次，但最低速度限制为50ms
                 if (score % 50 === 0 && currentSpeed > 50) {
                     currentSpeed -= 10;
-                    clearInterval(gameLoop);
-                    gameLoop = setInterval(update, currentSpeed);
+                    // 清除旧循环并创建新循环
+                    if (gameLoop) {
+                        clearInterval(gameLoop);
+                    }
+                    gameLoop = setInterval(() => {
+                        update();
+                        draw();
+                    }, currentSpeed);
                 }
             } else {
                 snake.pop();
@@ -425,6 +431,12 @@
         function startGame() {
             if (isGameRunning) return;
             
+            // 确保之前的循环已清除
+            if (gameLoop) {
+                clearInterval(gameLoop);
+                gameLoop = null;
+            }
+            
             initGame();
             isGameRunning = true;
             document.getElementById('startBtn').textContent = '游戏中...';
@@ -435,6 +447,11 @@
         }
 
         function restartGame() {
+            // 确保清除之前的循环
+            if (gameLoop) {
+                clearInterval(gameLoop);
+                gameLoop = null;
+            }
             document.getElementById('gameOver').classList.remove('show');
             startGame();
         }
